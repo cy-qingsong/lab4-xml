@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <title>Book Catalogue</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; line-height: 1.5; }
+    h1 { margin-bottom: 10px; }
+    #bookList { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+    .book-card {
+      border: 1px solid #ddd;
+      padding: 12px;
+      border-radius: 6px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+      background: #fff;
+    }
+    .book-title { font-weight: 700; margin-bottom: 6px; }
+    .book-meta { color: #555; margin-bottom: 6px; }
+    .price { color: #0a7d00; font-weight: 600; }
+    .error { color: red; }
+    .loading { color: #666; }
+  </style>
+</head>
+<body>
+  <h1>Book Catalogue</h1>
+  <p>data come from:book.xml</p >
+  <div id="status" class="loading">loading...</div>
+  <div id="bookList" aria-live="polite"></div>
+
+  <script>
+    fetch('./book.xml')
+      .then(response => {
+        if (!response.ok) throw new Error('error:' + response.status);
+        return response.text();
+      })
+      .then(xmlText => {
+
+        const parser = new DOMParser();
+        const xmlDoc = parser.parseFromString(xmlText, "application/xml");
+
+        if (xmlDoc.getElementsByTagName('parsererror').length) {
+          throw new Error('error,examine book.xml');
+        }
+
+        const books = xmlDoc.getElementsByTagName('book');
+        const list = document.getElementById('bookList');
+        const status = document.getElementById('status');
+
+        if (!books.length) {
+          status.textContent = 'not finding';
+          return;
+        }
+
+        status.textContent = ''; 
+
+        for (let i = 0; i < books.length; i++) {
+          const b = books[i];
+          const id = b.getAttribute('id') || '';
+          const titleEl = b.getElementsByTagName('title')[0];
+          const authorEl = b.getElementsByTagName('author')[0];
+          const priceEl = b.getElementsByTagName('price')[0];
+
+          const title = titleEl ? titleEl.textContent.trim() : '';
+          const author = authorEl ? authorEl.textContent.trim() : '';
+          const price = priceEl ? priceEl.textContent.trim() : '';
+
+          const card = document.createElement('div');
+          card.className = 'book-card';
+          card.innerHTML = `
+            <div class="book-title">${title}</div>
+            <div class="book-meta">作者: ${author}</div>
+            <div class="book-meta">ID: ${id}</div>
+            <div class="price">¥ ${price}</div>
+          `;
+          list.appendChild(card);
+        }
+      })
+      .catch(err => {
+        document.getElementById('status').textContent = 'load failure:' + err.message;
+        document.getElementById('status').className = 'error';
+        console.error('Error loading/parsing XML:', err);
+      });
+  </script>
+</body>
+</html>

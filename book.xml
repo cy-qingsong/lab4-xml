@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<catalog>
+    <book id="1">
+        <title>Harry Potter and the Philosopher's Stone</title>
+        <author>J.K. Rowling</author>
+        <price>39.99</price>
+    </book>
+    <book id="2">
+        <title>The Lord of the Rings</title>
+        <author>J.R.R. Tolkien</author>
+        <price>59.99</price>
+    </book>
+    <book id="3">
+        <title>To Kill a Mockingbird</title>
+        <author>Harper Lee</author>
+        <price>49.50</price>
+    </book>
+</catalog>
